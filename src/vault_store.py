@@ -63,8 +63,10 @@ class LocalVaultStore:
 
     def _load(self) -> dict[str, Any]:
         if not self.path.exists():
-            return {"vault_records": {}, "audit_events": []}
-        return json.loads(self.path.read_text(encoding="utf-8"))
+            return {"vault_records": {}, "audit_events": [], "voucher_mappings": {}}
+        data = json.loads(self.path.read_text(encoding="utf-8"))
+        data.setdefault("voucher_mappings", {})
+        return data
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -122,9 +124,73 @@ class LocalVaultStore:
             event = self._audit("delete_subject_rejected", subject_id, actor, reason, record, [], blocked_reason)
             return VaultResolution(subject_id, "rejected", {}, event, blocked_reason)
         record["status"] = DELETED
+        self._data["voucher_mappings"] = {
+            code: mapping for code, mapping in self._data["voucher_mappings"].items()
+            if mapping.get("subject_id") != subject_id
+        }
         event = self._audit("delete_subject", subject_id, actor, reason, record, sorted(record.get("pii_fields", [])))
         self.save()
         return VaultResolution(subject_id, "deleted", {}, event)
+
+    def store_voucher_mapping(self, code: str, *, subject_id: str, offer_id: str,
+                              valid_until: str, actor: str, reason: str, approval: bool,
+                              merchant_id: str | None = None) -> None:
+        blocker = self._approval_blocker(actor=actor, reason=reason, approval=approval)
+        if blocker:
+            raise PermissionError(blocker)
+        if code in self._data["voucher_mappings"]:
+            raise ValueError("duplicate_voucher_code")
+        self._data["voucher_mappings"][code] = {
+            "subject_id": subject_id, "offer_id": offer_id, "valid_until": valid_until,
+            "merchant_id": merchant_id,
+        }
+        self._audit("store_voucher_mapping", subject_id, actor, reason,
+                    self._data["vault_records"].get(subject_id), ["voucher_code"])
+        self.save()
+
+    def purge_voucher_mappings(self, subject_id: str, *, actor: str, reason: str,
+                               approval: bool) -> int:
+        blocker = self._approval_blocker(actor=actor, reason=reason, approval=approval)
+        if blocker:
+            raise PermissionError(blocker)
+        before = len(self._data["voucher_mappings"])
+        self._data["voucher_mappings"] = {
+            code: mapping for code, mapping in self._data["voucher_mappings"].items()
+            if mapping.get("subject_id") != subject_id
+        }
+        removed = before - len(self._data["voucher_mappings"])
+        if removed:
+            self._audit("purge_voucher_mappings", subject_id, actor, reason,
+                        self._data["vault_records"].get(subject_id), ["voucher_code"])
+            self.save()
+        return removed
+
+    def resolve_voucher_mapping(self, code: str, *, actor: str, reason: str,
+                                approval: bool) -> dict[str, str] | None:
+        blocker = self._approval_blocker(actor=actor, reason=reason, approval=approval)
+        if blocker:
+            raise PermissionError(blocker)
+        mapping = self._data["voucher_mappings"].get(code)
+        if mapping is None:
+            return None
+        self._audit("resolve_voucher_mapping", mapping["subject_id"], actor, reason,
+                    self._data["vault_records"].get(mapping["subject_id"]), ["voucher_code"])
+        return dict(mapping)
+
+    def consume_voucher_mapping(self, code: str, *, redeemed_at: str, actor: str,
+                                reason: str, approval: bool) -> dict[str, str] | None:
+        blocker = self._approval_blocker(actor=actor, reason=reason, approval=approval)
+        if blocker:
+            raise PermissionError(blocker)
+        parse_iso(redeemed_at)
+        mapping = self._data["voucher_mappings"].get(code)
+        if mapping is None or mapping.get("redeemed_at") is not None:
+            return None
+        mapping["redeemed_at"] = redeemed_at
+        self._audit("consume_voucher_mapping", mapping["subject_id"], actor, reason,
+                    self._data["vault_records"].get(mapping["subject_id"]), ["voucher_code"])
+        self.save()
+        return dict(mapping)
 
     def apply_retention_policy(self, *, now: str | None = None, actor: str = "system", reason: str = "retention_policy") -> list[VaultAuditEvent]:
         current = parse_iso(now or now_iso())

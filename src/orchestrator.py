@@ -26,7 +26,7 @@ from .evidence import (
 )
 from .formulas import formula_context, get_formula_definition
 from .ocean import ocean_context_requires_hold
-from .reward import reward_policy_blockers
+from .reward import calibration_acknowledged, reward_policy_blockers
 
 
 Decision = Literal["approve", "revise", "reject", "hold"]
@@ -169,6 +169,12 @@ class Orchestrator:
 
     def build_agent_context(self, task: Task, context: dict[str, Any]) -> dict[str, Any]:
         minimized = minimize_context(context, agent=task.agent)
+        if task.phase == "formula_review" and context.get("formula_class") == "policy":
+            minimized["config"] = {
+                "decision_model": {
+                    "calibration_acknowledged": calibration_acknowledged(context.get("config", {})),
+                }
+            }
         evidence_pack = build_evidence_pack(
             task_phase=task.phase,
             agent=task.agent,
@@ -355,7 +361,7 @@ class Orchestrator:
         if agent_result.phase == "policy_design":
             context = agent_result.context
             if not (
-                context.get("reward_calibrated")
+                calibration_acknowledged(context.get("config", {}))
                 and isinstance(context.get("no_action_baseline"), dict)
                 and bool(context.get("guardrails"))
                 and context.get("governance_review")
@@ -481,6 +487,8 @@ class Orchestrator:
             return "hold"
 
         if formula_class == "policy":
+            if not calibration_acknowledged(context.get("config", {})):
+                return "hold"
             if reward_policy_blockers(context):
                 return "hold"
 
@@ -960,8 +968,8 @@ class Orchestrator:
             "hypotheses_tested_ready": data_ready,
             "measurement_ready": data_ready,
             "behavioral_fit_ready": bool(context.get("behavioral_method") or context.get("behavioral_methods")),
-            "reward_ready": bool(context.get("reward_calibrated")),
-            "policy_ready": bool(context.get("reward_calibrated") and context.get("guardrails")),
+            "reward_ready": calibration_acknowledged(context.get("config", {})),
+            "policy_ready": bool(calibration_acknowledged(context.get("config", {})) and context.get("guardrails")),
             "governance_ready": bool(context.get("governance_review") or context.get("consent_field")),
         }
         claims = [

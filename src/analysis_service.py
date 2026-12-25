@@ -31,14 +31,14 @@ from .pii_vault import (
 )
 from .reporting import DecisionReportInput, build_decision_report
 from .result_quality import evaluate_result_quality
-from .reward import policy_decision_for_person
+from .reward import calibration_acknowledged, decide_for_subject
 from .security import SecurityReview, leonidas_security_review
 from .simulation import ab_mean_difference_ci
 
 
 DEFAULT_VAULT_SECRET = "development-only-nudge-engine-vault-secret"
 DEFAULT_CONFIDENCE_LEVEL = 0.95
-MAX_POLICY_ROWS = 25
+REPORT_ROW_LIMIT = 25
 
 
 @dataclass(frozen=True)
@@ -130,7 +130,7 @@ def run_analysis(request: AnalysisRequest | dict[str, Any]) -> dict[str, Any]:
             parsed,
             analytics_security,
             pii_redaction_summary=vault.redaction_summary,
-            segment_rows=analytics_rows[:MAX_POLICY_ROWS],
+            segment_rows=analytics_rows[:REPORT_ROW_LIMIT],
         )
 
     context = _build_analysis_context(parsed, analytics_rows, analytics_security, vault.redaction_summary)
@@ -191,7 +191,7 @@ def run_analysis(request: AnalysisRequest | dict[str, Any]) -> dict[str, Any]:
         approval_decision=approval_decision,
     )
     next_actions = _next_actions(final_result, uncertainty, policy_decisions)
-    return build_decision_report(
+    report = build_decision_report(
         DecisionReportInput(
             title="Nudge Engine Analysis",
             orchestrator_result=final_result,
@@ -208,6 +208,9 @@ def run_analysis(request: AnalysisRequest | dict[str, Any]) -> dict[str, Any]:
             approval=approval_decision,
         )
     )
+    report["policy_rows_processed"] = len(policy_decisions)
+    report["policy_rows_truncated"] = len(policy_decisions) < len(analytics_rows)
+    return report
 
 
 def _preapproval_blockers(
@@ -301,6 +304,8 @@ def _build_analysis_context(
         "security_review": security_review.as_dict(),
         "pii_redaction_summary": pii_redaction_summary,
         "requires_causal_claim": bool(config.get("requires_causal_claim", True)),
+        "config": config,
+        "reward_calibrated": calibration_acknowledged(config),
     }
     if treatment_field:
         context["treatment_group"] = f"{treatment_field}=treatment"
@@ -416,10 +421,15 @@ def _with_uncertainty(message: AgentMessage, uncertainty: dict[str, Any]) -> Age
 
 
 def _policy_decisions(rows: list[dict[str, Any]], config: dict[str, Any]) -> list[dict[str, Any]]:
-    actions = config.get("actions")
     decisions = []
-    for row in rows[: int(config.get("max_policy_rows", MAX_POLICY_ROWS))]:
-        decisions.append(policy_decision_for_person(row, actions=actions))
+    configured_limit = config.get("max_policy_rows")
+    selected_rows = rows if configured_limit is None else rows[:int(configured_limit)]
+    for row in selected_rows:
+        decisions.append(decide_for_subject({
+            **row,
+            "reward_calibrated": calibration_acknowledged(config),
+            "no_action_baseline": config.get("no_action_baseline"),
+        }, catalog=config.get("catalog"), config=config))
     return decisions
 
 
@@ -437,7 +447,7 @@ def _segment_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         "nudge_status",
     ]
     segments = []
-    for row in rows[:MAX_POLICY_ROWS]:
+    for row in rows[:REPORT_ROW_LIMIT]:
         segments.append({key: row[key] for key in allowed if key in row and key not in PII_FIELD_NAMES})
     return segments
 

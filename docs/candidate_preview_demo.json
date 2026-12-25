@@ -1,0 +1,512 @@
+{
+  "generated_at": "2026-10-25T00:00:00Z",
+  "sample_size": 25,
+  "total_subjects": 1000,
+  "merchants_without_offers": 0,
+  "rows": [
+    {
+      "subject_id": "sub_331446f01707e636",
+      "purchase_count": 6,
+      "merchants_bought_at": [
+        "kino_mitte_01",
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": []
+    },
+    {
+      "subject_id": "sub_9a2cda28c6616de7",
+      "purchase_count": 5,
+      "merchants_bought_at": [
+        "kino_mitte_01",
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": []
+    },
+    {
+      "subject_id": "sub_c80717b21c2ebd07",
+      "purchase_count": 4,
+      "merchants_bought_at": [
+        "kino_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "restaurant_mitte_5eur",
+          "merchant_id": "restaurant_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "offer_id": "restaurant_kreuzberg_3eur",
+          "merchant_id": "restaurant_kreuzberg_02",
+          "merchant_rank": 2,
+          "rank": 2,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_d79a28a34fe66cc4",
+      "purchase_count": 3,
+      "merchants_bought_at": [
+        "kino_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "restaurant_mitte_5eur",
+          "merchant_id": "restaurant_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "offer_id": "restaurant_kreuzberg_3eur",
+          "merchant_id": "restaurant_kreuzberg_02",
+          "merchant_rank": 2,
+          "rank": 2,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_05e338acd48d1fe3",
+      "purchase_count": 6,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_bccd9a029c83153e",
+      "purchase_count": 5,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_e8dcbaa0ad4830ee",
+      "purchase_count": 3,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_31689a69c814284a",
+      "purchase_count": 4,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_fed141d5834e4695",
+      "purchase_count": 3,
+      "merchants_bought_at": [
+        "kino_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "restaurant_mitte_5eur",
+          "merchant_id": "restaurant_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "offer_id": "restaurant_kreuzberg_3eur",
+          "merchant_id": "restaurant_kreuzberg_02",
+          "merchant_rank": 2,
+          "rank": 2,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_dd4e0a02557690b8",
+      "purchase_count": 3,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_4397c58e7f6deda6",
+      "purchase_count": 3,
+      "merchants_bought_at": [
+        "kino_mitte_01",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "restaurant_kreuzberg_3eur",
+          "merchant_id": "restaurant_kreuzberg_02",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_725a9370cc93a3cc",
+      "purchase_count": 4,
+      "merchants_bought_at": [
+        "kino_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "restaurant_mitte_5eur",
+          "merchant_id": "restaurant_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "offer_id": "restaurant_kreuzberg_3eur",
+          "merchant_id": "restaurant_kreuzberg_02",
+          "merchant_rank": 2,
+          "rank": 2,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_562e2dac2c9020ff",
+      "purchase_count": 2,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_f3e3b72c5ba7e627",
+      "purchase_count": 2,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_78269eb500702458",
+      "purchase_count": 6,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_b0a2a2cb1b9a01b9",
+      "purchase_count": 3,
+      "merchants_bought_at": [
+        "kino_mitte_01",
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": []
+    },
+    {
+      "subject_id": "sub_b960760951486884",
+      "purchase_count": 2,
+      "merchants_bought_at": [
+        "kino_mitte_01",
+        "restaurant_kreuzberg_02"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "restaurant_mitte_5eur",
+          "merchant_id": "restaurant_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_a1745fd136ac24a0",
+      "purchase_count": 5,
+      "merchants_bought_at": [
+        "kino_mitte_01",
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": []
+    },
+    {
+      "subject_id": "sub_98030ecff6474fb0",
+      "purchase_count": 5,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_1d132c5ba78e5788",
+      "purchase_count": 2,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_6882616955c327b0",
+      "purchase_count": 6,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_c2322d2c1229dc64",
+      "purchase_count": 3,
+      "merchants_bought_at": [
+        "kino_mitte_01",
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": []
+    },
+    {
+      "subject_id": "sub_27a7c3c305391b32",
+      "purchase_count": 4,
+      "merchants_bought_at": [
+        "kino_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "restaurant_mitte_5eur",
+          "merchant_id": "restaurant_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "offer_id": "restaurant_kreuzberg_3eur",
+          "merchant_id": "restaurant_kreuzberg_02",
+          "merchant_rank": 2,
+          "rank": 2,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_562645d38882ec04",
+      "purchase_count": 5,
+      "merchants_bought_at": [
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "offer_id": "restaurant_kreuzberg_3eur",
+          "merchant_id": "restaurant_kreuzberg_02",
+          "merchant_rank": 2,
+          "rank": 2,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "subject_id": "sub_0ca75dd7235839bc",
+      "purchase_count": 6,
+      "merchants_bought_at": [
+        "restaurant_kreuzberg_02",
+        "restaurant_mitte_01"
+      ],
+      "offer_candidates": [
+        {
+          "offer_id": "popcorn_3eur",
+          "merchant_id": "kino_mitte_01",
+          "merchant_rank": 1,
+          "rank": 1,
+          "score": 1792925016.0,
+          "source": "personalized",
+          "provider": "gorse",
+          "fetched_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    }
+  ]
+}

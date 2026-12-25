@@ -64,6 +64,8 @@ def build_experiment_design(
         "Randomization integrity and treatment contamination must be checked.",
         "Sample size and power must be calculated before enrollment.",
     ]
+    if uncertainty.get("small_sample_warning"):
+        open_assumptions.append("Small sample warning: interpret the Welch-t interval cautiously.")
     blockers = []
     if not treatment_field:
         blockers.append("treatment_assignment_missing")

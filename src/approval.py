@@ -7,7 +7,16 @@ from datetime import datetime
 from typing import Any
 
 
-APPROVAL_SCOPES = {"pilot_review", "outreach_export", "identity_resolution", "high_risk_intervention"}
+APPROVAL_SCOPES = {
+    "pilot_review",
+    "outreach_export",
+    "identity_resolution",
+    "high_risk_intervention",
+    "calibration_update",
+    "governance_policy",
+    "double_opt_in_confirmation",
+    "subject_erasure",
+}
 NON_OVERRIDABLE_BLOCKERS = {"security_blocked", "security_hold", "privacy_not_safe", "data_contract_rejected"}
 
 

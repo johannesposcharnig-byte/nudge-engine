@@ -1,0 +1,37 @@
+{
+  "catalog_version": "2026-10-10T00:00:00Z",
+  "offers": [
+    {
+      "offer_id": "popcorn_3eur", "merchant_id": "kino_mitte_01", "partner_id": "partner_cinemagroup",
+      "source": "internal", "title_internal": "3 EUR Popcorn-Gutschein",
+      "categories": ["kino", "freizeit", "snack"],
+      "gorse_labels": {"domain": "kino", "value_band": "low"},
+      "allowed_methods": ["gain_frame", "timely_reminder", "progress_feedback", "default"],
+      "offer_signals": {"deadline_pressure": 0.6, "positive_outcome_salience": 0.8,
+                        "truthful_loss": false, "unconditional_benefit_given": true,
+                        "default_available": false, "trigger_event_available": true},
+      "contraindications": {"vulnerability_flag": true},
+      "valid_from": "2026-10-01", "valid_until": "2026-12-31",
+      "redemption_mode": "wallet_auto", "requires_human_review": false
+    },
+    {
+      "offer_id": "restaurant_mitte_5eur", "merchant_id": "restaurant_mitte_01", "partner_id": "platform",
+      "source": "internal", "title_internal": "5 EUR Restaurant-Gutschein Mitte",
+      "categories": ["restaurant"], "gorse_labels": {"domain": "restaurant", "value_band": "medium"},
+      "allowed_methods": ["gain_frame", "timely_reminder", "transparency_explanation"],
+      "offer_signals": {"positive_outcome_salience": 0.7, "trigger_event_available": true},
+      "contraindications": {}, "valid_from": "2026-10-01", "valid_until": "2026-12-31",
+      "redemption_mode": "wallet_auto", "requires_human_review": false
+    },
+    {
+      "offer_id": "restaurant_kreuzberg_3eur", "merchant_id": "restaurant_kreuzberg_02",
+      "partner_id": "partner_restaurant_group", "source": "partner",
+      "title_internal": "3 EUR Restaurant-Gutschein Kreuzberg",
+      "categories": ["restaurant"], "gorse_labels": {"domain": "restaurant", "value_band": "low"},
+      "allowed_methods": ["gain_frame", "timely_reminder"],
+      "offer_signals": {"positive_outcome_salience": 0.6, "trigger_event_available": true},
+      "contraindications": {}, "valid_from": "2026-10-01", "valid_until": "2026-12-31",
+      "redemption_mode": "partner_code", "requires_human_review": true
+    }
+  ]
+}

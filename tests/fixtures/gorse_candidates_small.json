@@ -1,0 +1,9 @@
+{
+  "sub_1111111111111111": [
+    {"merchant_id": "kino_mitte_01", "score": 0.8},
+    {"merchant_id": "restaurant_mitte_01", "score": 0.6}
+  ],
+  "sub_2222222222222222": [
+    {"merchant_id": "restaurant_kreuzberg_02", "score": 0.9}
+  ]
+}

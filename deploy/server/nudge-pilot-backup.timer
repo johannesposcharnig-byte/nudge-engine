@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily encrypted Nudge Engine pilot backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Europe/Vienna
+Persistent=false
+Unit=nudge-pilot-backup.service
+
+[Install]
+WantedBy=timers.target

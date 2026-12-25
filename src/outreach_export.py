@@ -10,6 +10,7 @@ from typing import Any
 from .approval import evaluate_approval, legacy_approval_context
 from .pii_vault import analytics_rows_are_pii_safe
 from .vault_store import LocalVaultStore
+from .subject_erasure import load_erased_subjects
 
 
 EXPORTABLE_STATUSES = {"approve", "approved", "hypothesis", "pilot_candidate"}
@@ -17,7 +18,7 @@ BLOCKED_STATUSES = {"blocked", "reject", "hold"}
 
 
 def build_outreach_export(
-    report: dict[str, Any],
+    report: dict[str, Any] | Path | str,
     vault: LocalVaultStore,
     *,
     actor: str,
@@ -25,6 +26,7 @@ def build_outreach_export(
     approval: bool,
     include_identity: bool = False,
     approval_context: dict[str, Any] | None = None,
+    erasure_path: Path | str | None = None,
 ) -> list[dict[str, Any]]:
     """Create governed outreach rows from a decision report.
 
@@ -33,6 +35,12 @@ def build_outreach_export(
     with an explicit export status.
     """
 
+    if isinstance(report, (Path, str)) or (isinstance(report, dict) and report.get("manifest_path")):
+        path = Path(report if isinstance(report, (Path, str)) else report["manifest_path"])
+        return _build_manifest_export(path, vault, actor=actor, reason=reason, approval=approval,
+                                      include_identity=include_identity, approval_context=approval_context,
+                                      erasure_path=erasure_path)
+    erased = load_erased_subjects(erasure_path) if erasure_path is not None else load_erased_subjects()
     run_id = report.get("audit_lineage", {}).get("run_id") or "legacy_local_export"
     if approval_context is None:
         approval_context = legacy_approval_context(
@@ -61,7 +69,7 @@ def build_outreach_export(
     exports: list[dict[str, Any]] = []
     for item in report.get("nudge_recommendations", []):
         subject_id = item.get("subject_id")
-        if not subject_id:
+        if not subject_id or subject_id in erased:
             continue
         segment = segment_by_subject.get(subject_id, {})
         base = _base_export_row(item)
@@ -103,6 +111,51 @@ def build_outreach_export(
                 continue
             export_row.update(_resolved_identity_fields(resolution.identity))
         exports.append(export_row)
+    return exports
+
+
+def _build_manifest_export(
+    path: Path, vault: LocalVaultStore, *, actor: str, reason: str, approval: bool,
+    include_identity: bool, approval_context: dict[str, Any] | None,
+    erasure_path: Path | str | None,
+) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    manifest = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not manifest:
+        return []
+    run_id = str(manifest[0]["run_id"])
+    context = approval_context or legacy_approval_context(
+        approval=approval, actor=actor, reason=reason, linked_run_id=run_id,
+        scopes=["outreach_export", "identity_resolution"],
+    )
+    outreach_gate = evaluate_approval(context, required_scope="outreach_export", linked_run_id=run_id)
+    identity_gate = evaluate_approval(context, required_scope="identity_resolution", linked_run_id=run_id)
+    erased = load_erased_subjects(erasure_path) if erasure_path is not None else load_erased_subjects()
+    exports = []
+    for item in manifest:
+        subject_id = item.get("subject_id")
+        if subject_id in erased:
+            continue
+        base = {key: item.get(key) for key in
+                ("run_id", "subject_id", "offer_id", "merchant_id", "method", "channel", "variant_id", "planned_at")}
+        if not outreach_gate.valid or (include_identity and not identity_gate.valid):
+            exports.append({**base, "export_status": "skipped_approval_required"})
+            continue
+        if not vault.subject_is_resolvable(subject_id):
+            exports.append({**base, "export_status": "skipped_not_resolvable"})
+            continue
+        row = {**base, "export_status": "ready"}
+        if include_identity:
+            resolution = vault.resolve_subject_identity(
+                subject_id, actor=actor, reason=reason, approval=True,
+                fields=["customer_id", "user_id", "crm_id", "external_id"],
+            )
+            if resolution.status != "approved":
+                exports.append({**base, "export_status": f"skipped_{resolution.blocked_reason}"})
+                continue
+            row.update(_resolved_identity_fields(resolution.identity))
+        exports.append(row)
     return exports
 
 

@@ -1,0 +1,25 @@
+[Unit]
+Description=Local Nudge Engine upload interface
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nudge-engine
+Group=nudge-engine
+WorkingDirectory=/srv/nudge-engine
+EnvironmentFile=/etc/nudge-engine/batch.env
+Environment=GORSE_BASE_URL=http://127.0.0.1:8088
+Environment=PYTHONPATH=/opt/nudge-engine/current
+ExecStart=/usr/bin/python3.12 -m src.local_batch_intake --state-root /srv/nudge-engine --real-data-gate /etc/nudge-engine/real-data-gate.json
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/nudge-engine
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

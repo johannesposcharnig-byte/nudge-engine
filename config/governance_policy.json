@@ -1,0 +1,24 @@
+{
+  "policy_version": "governance_policy_v1_consumer_wallet",
+  "stakeholders": ["platform"],
+  "timezone": "Europe/Berlin",
+  "contact_cap": {"count": 3, "period": "calendar_month"},
+  "fatigue_hold_threshold": 0.75,
+  "vulnerability": {"unknown_policy": "no_action", "rule": null, "override_approval_ref": null},
+  "consent": {
+    "contact_gate_field": "consent",
+    "profiling_gate_enabled": false,
+    "profiling_gate_field": "consent_recommender_profiling",
+    "profiling_basis": "upstream_double_opt_in"
+  },
+  "attribution_window_days": 14,
+  "approver_role": "campaign_owner",
+  "partner_min_group_size": 50,
+  "partner_method_review": {},
+  "sensitive_categories": ["apotheke", "gesundheit", "religion", "gluecksspiel", "erotik"],
+  "natural_progress_prior": 0.42,
+  "retention": {"decision_log_days": 365, "gorse_feedback_days": 365, "outreach_manifest_days": 365},
+  "double_opt_in": {"field": "double_opt_in_confirmed", "review_group_field": "crm_export_batch"},
+  "anomaly_thresholds": {"no_action_share_delta": 0.20, "selected_action_share_delta": 0.25},
+  "min_shadow_runs": 2
+}

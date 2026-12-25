@@ -1,6 +1,7 @@
 """Statistical agent skeleton."""
 
 from .base import BaseAgent
+from ..reward import calibration_acknowledged
 
 
 class StatisticalAgent(BaseAgent):
@@ -76,7 +77,7 @@ class StatisticalAgent(BaseAgent):
             )
 
         if formula_class == "policy":
-            decision = "approve" if message.context.get("reward_calibrated") else "hold"
+            decision = "approve" if calibration_acknowledged(message.context.get("config", {})) else "hold"
             return self.compose_response(
                 message,
                 summary_suffix="Statistical draft: policy reward, no-action baseline and estimability reviewed.",

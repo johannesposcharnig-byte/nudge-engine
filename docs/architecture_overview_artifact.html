@@ -1,0 +1,333 @@
+<title>Recommender + Framing Architektur</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* layout: vertical pipeline, two system-boundary bands (extern vs. Repo), feedback loop curving back to stage 1 */
+:root{
+  --bg:#f4f5f3; --surface:#ffffff; --ink:#15181c; --sub:#55606b;
+  --line:#c7cdd3; --mono-bg:#eceeea;
+  --gorse:#b5651d; --gorse-bg:#fdf1e6; --gorse-line:#d98c3f;
+  --engine:#1f5f5b; --engine-bg:#e9f3f1; --engine-line:#3f8a84;
+  --result:#2c5f9e; --result-bg:#eaf1fb;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13161a; --surface:#1b1f24; --ink:#edeef0; --sub:#9aa5ad;
+    --line:#333a41; --mono-bg:#20262b;
+    --gorse:#e0924a; --gorse-bg:#2a2016; --gorse-line:#a9682c;
+    --engine:#5fc9c1; --engine-bg:#132423; --engine-line:#2d6a64;
+    --result:#7fb0e8; --result-bg:#111e2c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13161a; --surface:#1b1f24; --ink:#edeef0; --sub:#9aa5ad;
+  --line:#333a41; --mono-bg:#20262b;
+  --gorse:#e0924a; --gorse-bg:#2a2016; --gorse-line:#a9682c;
+  --engine:#5fc9c1; --engine-bg:#132423; --engine-line:#2d6a64;
+  --result:#7fb0e8; --result-bg:#111e2c;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;
+  padding-inline:16px;padding-block:32px 48px}
+.wrap{max-width:860px;margin-inline:auto}
+h1{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:clamp(20px,4vw,28px);
+  letter-spacing:-0.01em;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--sub);font-size:14.5px;max-width:62ch;line-height:1.55;margin:0 0 36px}
+code{font-family:"IBM Plex Mono",monospace;font-size:0.92em;background:var(--mono-bg);
+  padding:0.08em 0.4em;border-radius:3px}
+
+.band{position:relative;border:1.5px dashed var(--line);border-radius:14px;padding:22px 18px 18px;margin-bottom:0}
+.band + .band{margin-top:34px}
+.band-label{position:absolute;top:-12px;left:16px;background:var(--bg);padding:0 8px;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:0.04em;
+  text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.band.gorse{border-color:var(--gorse-line)}
+.band.gorse .band-label{color:var(--gorse)}
+.band.engine{border-color:var(--engine-line)}
+.band.engine .band-label{color:var(--engine)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+
+.stages{display:flex;flex-direction:column;gap:0}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:16px 16px 14px;position:relative}
+.stage + .stage{margin-top:26px}
+.num{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--sub);
+  letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px}
+.stage h2{margin:0 0 6px;font-size:16px;font-weight:600;font-family:"IBM Plex Sans",sans-serif}
+.stage h2 .q{font-weight:400;color:var(--sub);font-size:13.5px}
+.stage p{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:var(--sub);max-width:58ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--mono-bg);
+  border:1px solid var(--line);border-radius:5px;padding:3px 7px;color:var(--ink);min-width:0}
+
+.result-tag{display:inline-flex;align-items:center;gap:6px;margin-top:11px;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--result);
+  background:var(--result-bg);border-radius:6px;padding:5px 9px 5px 8px}
+.result-tag svg{flex:none}
+
+.arrow{display:flex;justify-content:center;margin:0}
+.arrow svg{display:block}
+
+.loop{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:30px;
+  display:flex;gap:12px;align-items:flex-start;background:var(--surface)}
+.loop svg{flex:none;margin-top:2px;color:var(--gorse)}
+.loop p{margin:0;font-size:13px;line-height:1.55;color:var(--sub)}
+.loop strong{color:var(--ink);font-weight:600}
+
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:40px;padding-top:18px;
+  border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.legend-item{display:flex;align-items:center;gap:7px}
+.legend-item svg{flex:none}
+
+.h2-section{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:17px;
+  margin:48px 0 6px;letter-spacing:-0.01em}
+.h2-sub{color:var(--sub);font-size:13.5px;line-height:1.55;max-width:62ch;margin:0 0 20px}
+
+.source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.source-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px}
+.source-card h3{margin:0 0 4px;font-size:13.5px;font-weight:600}
+.source-card .src-who{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--engine);
+  text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;display:block}
+.source-card p{margin:0 0 9px;font-size:12.5px;line-height:1.5;color:var(--sub)}
+.source-card .chips{gap:5px}
+.source-card .chip{font-size:10.5px;padding:2px 6px}
+
+.missing-card{grid-column:1/-1;background:var(--gorse-bg);border:1.5px dashed var(--gorse-line);
+  border-radius:10px;padding:14px 16px}
+.missing-card .src-who{color:var(--gorse)}
+.missing-card h3{margin:0 0 4px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.missing-card p{margin:0 0 8px;font-size:12.5px;line-height:1.55;color:var(--sub);max-width:70ch}
+
+.absent-box{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:16px;
+  background:var(--surface)}
+.absent-box p{margin:0 0 8px;font-size:12.5px;line-height:1.55;color:var(--sub)}
+.absent-box p:last-child{margin-bottom:0}
+.absent-box code{font-size:0.88em}
+
+.method-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.method-chips .chip{font-size:11px}
+
+@media (max-width:480px){
+  .stage h2{font-size:15px}
+}
+</style>
+
+<div class="wrap">
+  <h1>Recommender + Framing: Gesamtarchitektur</h1>
+  <p class="lede">Zwei getrennte Systeme, eine Pipeline. Gorse (extern, Go) beantwortet „wer passt wohin“, die Nudge Engine (dieses Repo, Python, deterministisch) beantwortet „wie wird angesprochen, oder gar nicht“. Eine Rückkopplungsschleife verbindet beide dauerhaft.</p>
+
+  <div class="band gorse">
+    <span class="band-label"><span class="dot"></span>Externes System &middot; Go &middot; Docker-Container</span>
+    <div class="stages">
+      <div class="stage">
+        <div class="num">Schicht 1</div>
+        <h2>Gorse <span class="q">— „Wer bekommt welches Angebot?“</span></h2>
+        <p>Kollaboratives Filtern über alle Kunden hinweg. Items = Merchants (nicht Angebote). Liefert pro Person eine Rangliste mit Score, kein Framing-Wissen.</p>
+        <div class="chips">
+          <span class="chip">GorseSync → users/items/feedback</span>
+          <span class="chip">GET /api/recommend</span>
+          <span class="chip">source: personalized | fallback</span>
+        </div>
+        <div class="result-tag">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Zwischenergebnis sichtbar im Gorse-Web-Dashboard
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <svg width="22" height="34" viewBox="0 0 22 34"><path d="M11 0v26M3 20l8 10 8-10" stroke="var(--sub)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="band engine">
+    <span class="band-label"><span class="dot"></span>Nudge-Engine-Repo &middot; Python &middot; deterministisch, kein LLM pro Person</span>
+    <div class="stages">
+
+      <div class="stage">
+        <div class="num">Vorstufe</div>
+        <h2>Security / PII-Vault</h2>
+        <p>Pseudonymisierung, Consent-/Double-Opt-in-Prüfung, Identitäts-Check. Läuft vor jedem Kontakt mit Gorse oder dem Framing-Layer — unverändert seit Projektbeginn.</p>
+        <div class="chips">
+          <span class="chip">subject_id</span>
+          <span class="chip">consent</span>
+          <span class="chip">verify_identity_stability()</span>
+        </div>
+      </div>
+
+      <div class="arrow"><svg width="22" height="28" viewBox="0 0 22 28"><path d="M11 0v20M3 14l8 10 8-10" stroke="var(--engine-line)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <div class="stage">
+        <div class="num">Schicht 2</div>
+        <h2>Framing-Layer <span class="q">— „Wie, oder gar nicht?“</span></h2>
+        <p>Nimmt Gorses Merchant-Kandidaten, erweitert sie über den Angebotskatalog zu echten Angeboten, wählt deterministisch Angebot + verhaltensökonomische Methode — oder lehnt bewusst ab.</p>
+        <div class="chips">
+          <span class="chip">OfferCatalog</span>
+          <span class="chip">decide_for_subject()</span>
+          <span class="chip">gain_frame · social_proof · no_action …</span>
+        </div>
+        <div class="result-tag">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Jede Entscheidung im Decision-Log, Stichprobe im Review-Pack
+        </div>
+      </div>
+
+      <div class="arrow"><svg width="22" height="28" viewBox="0 0 22 28"><path d="M11 0v20M3 14l8 10 8-10" stroke="var(--engine-line)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <div class="stage">
+        <div class="num">Schicht 3</div>
+        <h2>Content &amp; Review</h2>
+        <p>Textvarianten pro (Angebot, Methode, Segment) — nicht pro Person. LLM nur hier im Einsatz, mit Kritiker-Agent, Governance-Prüfung und menschlicher Freigabe.</p>
+        <div class="chips">
+          <span class="chip">Content-Agent (LLM)</span>
+          <span class="chip">Critic</span>
+          <span class="chip">approved_variants.json</span>
+        </div>
+      </div>
+
+      <div class="arrow"><svg width="22" height="28" viewBox="0 0 22 28"><path d="M11 0v20M3 14l8 10 8-10" stroke="var(--engine-line)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <div class="stage">
+        <div class="num">Schicht 4</div>
+        <h2>Outreach-Export</h2>
+        <p>Einzige Stelle mit Re-Identifikation. Versand über App-Push/E-Mail. Jede Zustellung, jeder Klick, jede Einlösung läuft zurück in den Outcome-Store.</p>
+        <div class="chips">
+          <span class="chip">Manifest</span>
+          <span class="chip">Outcome-Store</span>
+          <span class="chip">redeemed · clicked · impression</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="loop">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 12a9 9 0 0 1-15 6.7L3 16M21 3v5h-5M3 21v-5h5"/></svg>
+    <p><strong>Langfristige Verbindung der beiden Teile:</strong> Einlösungen, Klicks und Zustellungen aus dem Outcome-Store werden über <code>gorse_sync.build_gorse_feedback()</code> zurück an Gorse gemeldet. Gorse lernt daraus für den nächsten Lauf neu — die beiden Systeme bleiben über diese Rückkopplungsschleife dauerhaft verbunden, ohne dass Gorse je mehr als <code>subject_id</code> + Merchant-Interaktion sieht.</p>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <svg width="20" height="10" viewBox="0 0 20 10"><path d="M0 5h16M12 1l4 4-4 4" stroke="var(--sub)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Datenfluss pro Lauf
+    </div>
+    <div class="legend-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gorse)" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 12a9 9 0 0 1-15 6.7L3 16M21 3v5h-5M3 21v-5h5"/></svg>
+      Rückkopplung / Lernschleife
+    </div>
+    <div class="legend-item">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--result)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Ort, an dem ein Mensch das Ergebnis sieht
+    </div>
+  </div>
+
+  <h2 class="h2-section">Framing-Layer im Detail: woher kommen die Signale?</h2>
+  <p class="h2-sub">Die Framing-Entscheidung zieht nicht nur Kaufdaten — fünf Quellen fließen zusammen, plus eine bewusst noch nicht gebaute sechste.</p>
+
+  <div class="source-grid">
+    <div class="source-card">
+      <span class="src-who">1 · Transaktions-Ereignisse</span>
+      <h3>Signal-Builder (aus Kaufhistorie)</h3>
+      <p>Käufe, Einzahlungen, Angebots-Zustellung/-Klick/-Einlösung, erklärte Präferenzen.</p>
+      <div class="chips">
+        <span class="chip">activation_gap</span>
+        <span class="chip">fatigue_signal</span>
+        <span class="chip">trust_gap_signal</span>
+        <span class="chip">friction_signal</span>
+        <span class="chip">peer_norm_signal</span>
+        <span class="chip">own_merchants</span>
+      </div>
+    </div>
+
+    <div class="source-card">
+      <span class="src-who">2 · CRM-Stammdaten</span>
+      <h3>Nie abgeleitet, direkt vom Kundensystem</h3>
+      <p>Rechtliche/organisatorische Flags — reine Fakten, keine Berechnung.</p>
+      <div class="chips">
+        <span class="chip">consent</span>
+        <span class="chip">vulnerability_flag</span>
+        <span class="chip">channels_available</span>
+        <span class="chip">double_opt_in_confirmed</span>
+      </div>
+    </div>
+
+    <div class="source-card">
+      <span class="src-who">3 · Angebotskatalog</span>
+      <h3>Pro Coupon, vom Betreiber gepflegt</h3>
+      <p>Eigenschaften des Angebots selbst, nicht der Person.</p>
+      <div class="chips">
+        <span class="chip">deadline_pressure</span>
+        <span class="chip">positive_outcome_salience</span>
+        <span class="chip">truthful_loss</span>
+        <span class="chip">allowed_methods</span>
+        <span class="chip">contraindications</span>
+      </div>
+    </div>
+
+    <div class="source-card">
+      <span class="src-who">4 · Governance-Policy</span>
+      <h3>Orchestration — zentral, nicht pro Person</h3>
+      <p>Steuert das Verhalten des ganzen Laufs, nicht einer einzelnen Entscheidung.</p>
+      <div class="chips">
+        <span class="chip">contact_cap</span>
+        <span class="chip">fatigue_hold_threshold</span>
+        <span class="chip">sensitive_categories</span>
+        <span class="chip">min_shadow_runs</span>
+        <span class="chip">anomaly_thresholds</span>
+      </div>
+    </div>
+
+    <div class="source-card">
+      <span class="src-who">5 · Kampagnen-Config</span>
+      <h3>Orchestration — pro Lauf gesetzt</h3>
+      <p>Welche Kategorie, welches Ziel, welcher Modus für diesen konkreten Durchlauf.</p>
+      <div class="chips">
+        <span class="chip">target_category</span>
+        <span class="chip">target_behavior_type</span>
+        <span class="chip">targeting_mode</span>
+        <span class="chip">mode: shadow|live</span>
+        <span class="chip">holdout_ratio</span>
+      </div>
+    </div>
+
+    <div class="missing-card">
+      <span class="src-who">6 · Fehlt bewusst — nicht gebaut</span>
+      <h3>Text-/Ticket-Analyse (Support-Anfragen, Chat-Nachrichten)</h3>
+      <p>Keine technische Grenze, sondern eine bewusst vertagte Entscheidung aus dieser Session: Freitext-Analyse bräuchte eine eigene NLP-/Entity-Extraction-Vorstufe plus einen Knowledge Graph, um Erwähnungen mit bestehenden Signalen zu verknüpfen — geschätzt 2–3 Wochen eigenständige Arbeit, bewusst zurückgestellt, bis echte Ticket-Daten als Quelle feststehen.</p>
+      <div class="chips">
+        <span class="chip">würde liefern: resistance_signal</span>
+        <span class="chip">uncertainty_signal</span>
+        <span class="chip">verfeinertes trust_gap_signal</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="absent-box">
+    <p><strong style="color:var(--ink)">Konkrete Folge der fehlenden sechsten Quelle:</strong> Diese Signale sind im Framing-Layer heute <strong style="color:var(--ink)">immer abwesend</strong>, weil keine andere Quelle sie liefert — nicht fehlerhaft, sondern strukturell nicht ableitbar aus reinen Transaktionsdaten:</p>
+    <p><code>resistance_signal</code> · <code>switching_cost_signal</code> · <code>loss_salience</code> · <code>option_count</code> · <code>attention_signal</code> · <code>uncertainty_signal</code></p>
+    <p>Methoden, die ausschließlich von einem dieser Signale abhängen, sind für reine Transaktionsdaten dadurch strukturell blockiert.</p>
+  </div>
+
+  <h2 class="h2-section" style="margin-top:36px">Welche Interventionen (Methoden) gibt es?</h2>
+  <p class="h2-sub">16 registrierte Methoden in <code>behavioral_methods.py</code> — eine davon ist das bewusste Nicht-Handeln.</p>
+  <div class="method-chips">
+    <span class="chip">no_action</span>
+    <span class="chip">default</span>
+    <span class="chip">cognitive_ease</span>
+    <span class="chip">simplification</span>
+    <span class="chip">social_proof</span>
+    <span class="chip">gain_frame</span>
+    <span class="chip">loss_frame</span>
+    <span class="chip">commitment</span>
+    <span class="chip">reciprocity</span>
+    <span class="chip">timely_reminder</span>
+    <span class="chip">goal_setting</span>
+    <span class="chip">progress_feedback</span>
+    <span class="chip">just_in_time_intervention</span>
+    <span class="chip">transparency_explanation</span>
+    <span class="chip">progress_oriented_default</span>
+    <span class="chip">personalization</span>
+  </div>
+</div>

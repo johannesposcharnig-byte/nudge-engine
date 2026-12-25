@@ -1,0 +1,9 @@
+[Unit]
+Description=Encrypted backup of synthetic Nudge Engine pilot
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3.12 /opt/nudge-engine/current/deploy/server/backup_pilot.py --state-root /srv/nudge-engine --backup-dir /srv/nudge-backups --recipient-file /etc/nudge-engine/backup-recipient.txt --env-file /etc/nudge-engine/gorse.env
+TimeoutStartSec=2h
+UMask=0077

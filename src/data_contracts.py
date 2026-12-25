@@ -330,3 +330,107 @@ def evaluate_activation_data_contract(rows: list[dict[str, Any]]) -> DataReadine
         outcome_profile=outcome,
         readiness_warnings=warnings,
     )
+
+
+def evaluate_transaction_data_contract(
+    observations: list[dict[str, Any]],
+    crm_flags: list[dict[str, Any]] | None = None,
+) -> DataReadiness:
+    """Assess normalized transaction events with consent supplied by CRM flags.
+
+    ``adapt_rows`` produces observations without consent. The separate CRM
+    input preserves that boundary and missing flags hold the dataset.
+    """
+    normalized: list[dict[str, Any]] = []
+    for observation in observations:
+        if isinstance(observation, dict):
+            row = observation
+        else:
+            row = {
+                "subject_id": getattr(observation, "subject_id", None),
+                "observed_at": getattr(observation, "observed_at", None),
+                "event_type": getattr(observation, "event_type", None),
+                "value": getattr(observation, "value", None),
+            }
+        value = row.get("value")
+        normalized.append({**row, **(value if isinstance(value, dict) else {})})
+    columns = columns_from_rows(normalized)
+    crm_flags = crm_flags or []
+    consent_by_subject = {
+        str(row["subject_id"]): row.get("consent")
+        for row in crm_flags if row.get("subject_id") not in {None, ""}
+    }
+    subjects = {str(row["subject_id"]) for row in normalized if row.get("subject_id") not in {None, ""}}
+    consent_missing = sum(consent_by_subject.get(subject_id) in {None, ""} for subject_id in subjects)
+    required = {
+        "identity": bool(normalized) and all(row.get("subject_id") not in {None, ""} for row in normalized),
+        "timestamp": bool(normalized) and all(row.get("observed_at") not in {None, ""} for row in normalized),
+        "event_type": bool(normalized) and all(row.get("event_type") not in {None, ""} for row in normalized),
+        "consent": bool(subjects) and consent_missing == 0,
+    }
+    missing = [name for name, present in required.items() if not present]
+    optional = {
+        "merchant_id": "merchant_id" in columns,
+        "category": "category" in columns,
+        "amount": "amount" in columns,
+        "preference": "categories" in columns or "preference" in columns,
+    }
+    detected = {
+        **{name: [name if name != "timestamp" else "observed_at"] if present else []
+           for name, present in required.items()},
+        **{name: [name] if present else [] for name, present in optional.items()},
+    }
+    profiles = _field_profiles(normalized, columns)
+    prohibited = [column for column in columns if column.lower() in {
+        "email", "email_address", "phone", "phone_number", "full_name", "customer_name", "address",
+    }]
+    warnings: list[str] = []
+    if not normalized:
+        warnings.append("no_rows")
+    invalid_timestamps = sum(row.get("observed_at") not in {None, ""} and not _is_timestamp(row["observed_at"])
+                             for row in normalized)
+    if invalid_timestamps:
+        warnings.append(f"invalid_timestamp_values:observed_at:{invalid_timestamps}")
+    if consent_missing:
+        warnings.append(f"missing_consent_for_subjects:{consent_missing}")
+    score = max(0.0, min(1.0, round(
+        0.75 * (len(required) - len(missing)) / len(required)
+        + 0.25 * sum(optional.values()) / len(optional)
+        - (0.25 if prohibited else 0.0), 3,
+    )))
+    outcome_values = [int(row.get("event_type") == "offer_redeemed") for row in normalized]
+    outcome = {
+        "field": "redeemed",
+        "non_empty_count": len(outcome_values),
+        "numeric_count": len(outcome_values),
+        "unique_count": len(set(outcome_values)),
+        "binary_like": True,
+    }
+    questions = []
+    if "identity" in missing:
+        questions.append("Welches subject_id identifiziert jedes Ereignis eindeutig?")
+    if "timestamp" in missing or invalid_timestamps:
+        questions.append("Welche gueltigen observed_at-Zeitwerte ordnen die Ereignisse?")
+    if "event_type" in missing:
+        questions.append("Welches event_type beschreibt jedes Ereignis?")
+    if "consent" in missing:
+        questions.append("Welche CRM-Flags dokumentieren Consent fuer jedes Subjekt?")
+    if prohibited:
+        questions.append("Bitte entferne direkte PII aus den Analytics-Daten.")
+    return DataReadiness(
+        use_case="transaction",
+        status="reject" if prohibited else "hold" if missing or invalid_timestamps else "ready",
+        score=score,
+        schema_hash=schema_hash(columns),
+        available_columns=columns,
+        missing_required_groups=missing,
+        detected_groups=detected,
+        prohibited_fields=prohibited,
+        clarification_questions=questions,
+        causal_ready=False,
+        row_count=len(normalized),
+        field_profiles=profiles,
+        treatment_balance={},
+        outcome_profile=outcome,
+        readiness_warnings=warnings,
+    )

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Nudge Engine batch for uploaded inputs
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Europe/Vienna
+Persistent=false
+Unit=nudge-batch.service
+
+[Install]
+WantedBy=timers.target

@@ -166,6 +166,7 @@ class Adaptation100PersonTests(unittest.TestCase):
                 prompt="Review OCEAN-only policy blocker",
                 context={
                     "formula_key": "reward_policy",
+                    "config": {"decision_model": {"calibration_acknowledged": True}},
                     "reward_calibrated": True,
                     "no_action_baseline": dict(VALID_NO_ACTION_BASELINE),
                     "guardrails": sorted(REQUIRED_GUARDRAILS),

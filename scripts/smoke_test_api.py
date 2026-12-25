@@ -42,6 +42,17 @@ def run_smoke_test(base_url: str, fixture_path: Path) -> int:
         print(f"Healthcheck failed: {health}", file=sys.stderr)
         return 1
 
+    try:
+        with urlopen(f"{base_url.rstrip('/')}/catalog/upload", timeout=10) as response:
+            upload_page_ok = response.status == 200 and b"fetch('/catalog/upload'" in response.read()
+        catalog_status, catalog = _request_json(f"{base_url.rstrip('/')}/catalog/current")
+    except (HTTPError, URLError):
+        print("Catalog endpoints are not reachable.", file=sys.stderr)
+        return 1
+    if not upload_page_ok or catalog_status != 200 or "catalog_version" not in catalog:
+        print("Catalog endpoints returned incomplete responses.", file=sys.stderr)
+        return 1
+
     payload = _load_fixture(fixture_path)
     try:
         analyze_status, report = _request_json(f"{base_url.rstrip('/')}/analyze", payload=payload)
@@ -64,6 +75,7 @@ def run_smoke_test(base_url: str, fixture_path: Path) -> int:
     print(f"- pilot_readiness: {quality.get('pilot_readiness')}")
     print(f"- audit_run_id: {lineage.get('run_id')}")
     print(f"- nudges_returned: {len(report.get('nudge_recommendations', []))}")
+    print(f"- catalog_version: {catalog['catalog_version']}")
     return 0
 
 

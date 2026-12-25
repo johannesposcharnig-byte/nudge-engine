@@ -1,0 +1,7 @@
+{
+  "merchants": [
+    {"merchant_id": "kino_mitte_01", "partner_id": "partner_cinemagroup", "categories": ["kino", "freizeit"], "location_id": "berlin_mitte", "active": true},
+    {"merchant_id": "restaurant_mitte_01", "partner_id": "platform", "categories": ["restaurant"], "location_id": "berlin_mitte", "active": true},
+    {"merchant_id": "restaurant_kreuzberg_02", "partner_id": "partner_restaurant_group", "categories": ["restaurant"], "location_id": "berlin_kreuzberg", "active": true}
+  ]
+}

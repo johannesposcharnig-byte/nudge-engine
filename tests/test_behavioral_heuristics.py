@@ -10,6 +10,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.behavioral_heuristics import (
+    ACTIVE_HEURISTICS,
     active_heuristics,
     correlation_support,
     evaluate_heuristic,
@@ -134,6 +135,53 @@ class BehavioralHeuristicLayerTests(unittest.TestCase):
 
         self.assertIn(decision["selected_action"], {"commitment", "goal_setting", "progress_feedback"})
         self.assertEqual(decision["claim_type"], "hypothesis")
+
+    def test_every_active_heuristic_has_a_mechanism_citation(self) -> None:
+        for heuristic_id in active_heuristics():
+            heuristic = ACTIVE_HEURISTICS[heuristic_id]
+            self.assertTrue(
+                heuristic.mechanism_citations,
+                msg=f"{heuristic_id} is missing mechanism_citations",
+            )
+
+    def test_contested_evidence_and_reference_only_heuristics(self) -> None:
+        contested = [
+            heuristic_id
+            for heuristic_id in active_heuristics()
+            if ACTIVE_HEURISTICS[heuristic_id].citation_confidence != "verified_landmark_source"
+        ]
+        self.assertEqual(contested, ["choice_overload", "decision_fatigue"])
+        self.assertIn("normalcy_bias", reference_only_heuristics())
+        self.assertIn("attentional_bias", reference_only_heuristics())
+        self.assertEqual(
+            ACTIVE_HEURISTICS["decision_fatigue"].citation_confidence,
+            "contested_evidence",
+        )
+
+    def test_heuristic_evaluation_as_dict_exposes_citation_and_calibration_fields(self) -> None:
+        result = evaluate_heuristic("loss_aversion", {"loss_salience": 0.8, "deadline_pressure": 0.8})
+
+        payload = result.as_dict()
+        self.assertIn("mechanism_citations", payload)
+        self.assertTrue(payload["mechanism_citations"])
+        self.assertEqual(payload["citation_confidence"], "verified_landmark_source")
+        self.assertEqual(
+            payload["heuristic_support_calibration_status"], "expert_prior_not_validated"
+        )
+
+    def test_citations_are_additive_and_do_not_change_support_scores(self) -> None:
+        # Regression guard: the citation pass must not touch heuristic_support_score().
+        result = evaluate_heuristic(
+            "availability_heuristic",
+            {
+                "recent_salient_event": 1.0,
+                "event_recency": 1.0,
+                "behavior_change_after_event": 1.0,
+            },
+        )
+
+        self.assertEqual(result.support_score, 1.0)
+        self.assertEqual(result.status, "moderate_support")
 
 
 if __name__ == "__main__":

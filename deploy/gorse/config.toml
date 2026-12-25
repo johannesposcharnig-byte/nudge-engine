@@ -1,0 +1,23 @@
+# GORSE_DATA_STORE and GORSE_CACHE_STORE are supplied by Compose.
+[database]
+data_store = ""
+cache_store = ""
+
+[server]
+# GORSE_SERVER_API_KEY is supplied from GORSE_API_KEY by Compose.
+api_key = ""
+auto_insert_item = false
+
+[recommend.data_source]
+positive_feedback_types = ["purchase", "redeemed", "clicked"]
+read_feedback_types = ["impression"]
+# Days; matches governance_policy.retention.gorse_feedback_days (currently 365).
+positive_feedback_ttl = 365
+
+[recommend.replacement]
+# Discovery excludes already visited merchants; retention uses own_merchants.
+enable_replacement = false
+
+[recommend.ranker]
+# Required by Gorse 0.5.2; retain the locally accepted collaborative pipeline.
+recommenders = ["collaborative"]

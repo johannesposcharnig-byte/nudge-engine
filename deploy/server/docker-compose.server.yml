@@ -1,0 +1,10 @@
+services:
+  postgres:
+    volumes:
+      - ${GORSE_DATA_ROOT:?Set GORSE_DATA_ROOT to an encrypted persistent directory}/postgres:/var/lib/postgresql/data
+  redis:
+    volumes:
+      - ${GORSE_DATA_ROOT:?Set GORSE_DATA_ROOT to an encrypted persistent directory}/redis:/data
+  gorse:
+    volumes:
+      - ${GORSE_DATA_ROOT:?Set GORSE_DATA_ROOT to an encrypted persistent directory}/gorse:/var/lib/gorse

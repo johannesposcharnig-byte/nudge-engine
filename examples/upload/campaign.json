@@ -1,0 +1,11 @@
+{
+  "campaign_id": "uploaded_restaurant_shadow",
+  "target_category": "restaurant",
+  "target_behavior_type": "adoption",
+  "holdout_ratio": 0.0,
+  "allowed_methods": ["gain_frame", "timely_reminder"],
+  "decision_model": {"calibration_acknowledged": true},
+  "targeting_mode": "discovery",
+  "mode": "shadow",
+  "channels": ["app_push"]
+}

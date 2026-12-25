@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-10-11T00:00:00Z",
+  "target_category": "restaurant",
+  "target_merchant_id": "merchant_1",
+  "cases": [
+    {
+      "name": "three_purchases_and_personal_redemption",
+      "subject_id": "sub_a",
+      "no_action_baseline": null,
+      "events": [
+        {"event_type": "purchase", "observed_at": "2026-10-11T00:00:00Z", "value": {"merchant_id": "merchant_1", "category": "restaurant", "amount": 10}},
+        {"event_type": "purchase", "observed_at": "2026-10-11T00:00:00Z", "value": {"merchant_id": "merchant_1", "category": "restaurant", "amount": 20}},
+        {"event_type": "purchase", "observed_at": "2026-10-11T00:00:00Z", "value": {"merchant_id": "merchant_1", "category": "restaurant", "amount": 30}},
+        {"event_type": "offer_received", "observed_at": "2026-10-11T00:00:00Z", "value": {"offer_id": "offer_1", "merchant_id": "merchant_1"}},
+        {"event_type": "offer_received", "observed_at": "2026-10-11T00:00:00Z", "value": {"offer_id": "offer_2", "merchant_id": "merchant_1"}},
+        {"event_type": "offer_received", "observed_at": "2026-10-11T00:00:00Z", "value": {"offer_id": "offer_3", "merchant_id": "merchant_1"}},
+        {"event_type": "offer_redeemed", "observed_at": "2026-10-11T00:00:00Z", "value": {"offer_id": "offer_1", "merchant_id": "merchant_1"}},
+        {"event_type": "offer_redeemed", "observed_at": "2026-10-11T00:00:00Z", "value": {"offer_id": "offer_2", "merchant_id": "merchant_1"}}
+      ],
+      "expected": {"activation_gap": 0.0, "progress_made": 1.0, "baseline_activation_score": 0.6667, "recent_nudge_count": 3, "recent_exposure_norm": 1.0, "fatigue_signal": 0.5, "trust_gap_signal": 0.0, "own_merchants": ["merchant_1"]},
+      "derivation_notes": "Alle Ereignisse liegen bei as_of, daher ist jedes Decay-Gewicht 1. Drei Zielkäufe / frequency_target 3 ergeben gap 0 und progress 1. Zwei verschiedene eingelöste Angebote bei drei Exposures ergeben 2/3 = 0.6667. Drei Kontakte / cap 3 ergeben exposure_norm 1; keine Exposure ist bereits 14 Tage alt, ignored_ratio 0 und fatigue (1+0)/2 = 0.5."
+    },
+    {
+      "name": "one_half_life_old_purchase_and_campaign_baseline",
+      "subject_id": "sub_b",
+      "no_action_baseline": {"mean_outcome": 0.6},
+      "events": [
+        {"event_type": "deposit", "observed_at": "2026-09-10T00:00:00Z", "value": {"amount": 100}},
+        {"event_type": "purchase", "observed_at": "2026-09-11T00:00:00Z", "value": {"merchant_id": "merchant_1", "category": "restaurant", "amount": 25}},
+        {"event_type": "offer_clicked", "observed_at": "2026-10-11T00:00:00Z", "value": {"offer_id": "offer_4"}}
+      ],
+      "expected": {"activation_gap": 0.8333, "progress_made": 0.1667, "baseline_activation_score": 0.6, "recent_nudge_count": 0, "recent_exposure_norm": 0.0, "fatigue_signal": 0.0, "trust_gap_signal": 0.0, "friction_signal": 1.0, "deposit_to_spend_latency_norm": 0.0333, "own_merchants": ["merchant_1"]},
+      "derivation_notes": "Kauf genau 30 Tage vor as_of: Decay 0.5, gap = 1 - 0.5/3 = 0.8333, progress = 0.1667. Weniger als drei Exposures: Kampagnen-Baseline 0.6. Ein Klick ohne Redemption ergibt friction 1. Einzahlung einen Tag vor erstem Kauf: 1/30 = 0.0333. Keine Exposures oder Monatskontakte: fatigue und exposure_norm 0."
+    },
+    {
+      "name": "cold_start_policy_prior",
+      "subject_id": "sub_c",
+      "no_action_baseline": null,
+      "events": [
+        {"event_type": "preference_stated", "observed_at": "2026-10-11T00:00:00Z", "value": {"categories": ["restaurant"]}}
+      ],
+      "expected": {"activation_gap": 1.0, "progress_made": 0.0, "baseline_activation_score": 0.42, "recent_nudge_count": 0, "recent_exposure_norm": 0.0, "fatigue_signal": 0.0, "trust_gap_signal": 1.0, "intention_signal": 1.0, "own_merchants": []},
+      "derivation_notes": "Keine Käufe: gap 1, progress 0, own_merchants leer und trust_gap 1. Keine Exposures und keine Kampagnen-Baseline: Policy-Prior 0.42. Präferenz für restaurant: intention 1. Keine Kontakte: fatigue und exposure_norm 0."
+    }
+  ]
+}

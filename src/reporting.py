@@ -168,6 +168,9 @@ def _policy_summary(policy_decisions: list[dict[str, Any]]) -> list[dict[str, An
         summary.append(
             {
                 "subject_id": decision.get("subject_id") or selected.get("subject_id"),
+                "selected_offer_id": decision.get("selected_offer_id"),
+                "merchant_id": decision.get("merchant_id"),
+                "selected_channel": decision.get("selected_channel"),
                 "selected_action": selected_action,
                 "status": selected_status,
                 "claim_type": claim_type,
@@ -326,6 +329,9 @@ def render_markdown_report(report: dict[str, Any], *, include_system_checks: boo
         action_fit = item.get("action_fit", {})
         lines.append(
             f"- `{item.get('subject_id', '-')}` -> `{item.get('selected_action', 'no_action')}` "
+            f"Offer: `{item.get('selected_offer_id') or '-'}` "
+            f"Merchant: `{item.get('merchant_id') or '-'}` "
+            f"Channel: `{item.get('selected_channel') or '-'}` "
             f"Status: `{item.get('status', 'unknown')}` "
             f"Action fit: `{action_fit.get('fit_status', 'unknown')}` "
             f"Effect evidence: `{item.get('effect_evidence', item.get('claim_type', 'hypothesis'))}` "

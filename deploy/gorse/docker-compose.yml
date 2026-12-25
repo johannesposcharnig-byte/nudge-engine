@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16@sha256:9e2cf6287f25c3151f4c9421ccce2b17f3e60061c111a29165e0d2cdd9ff0a97
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gorse
+      POSTGRES_USER: gorse
+      POSTGRES_PASSWORD: ${GORSE_DB_PASSWORD:?Set GORSE_DB_PASSWORD from the operator secret store}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gorse -d gorse"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis/redis-stack-server@sha256:798ab84d9f266936b034ab11c4d04a2b8e4b441884c5aa7d17ac951eefdf742a
+    restart: unless-stopped
+    environment:
+      REDIS_ARGS: --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  gorse:
+    image: zhenghaoz/gorse-in-one:0.5.2@sha256:b7a0756a12ce46c871a32053d771c5d60beb8bf7f8a322008d4fa9b9b227a593
+    restart: unless-stopped
+    command: ["-c", "/etc/gorse/config.toml", "--cache-path", "/var/lib/gorse/cache.data"]
+    environment:
+      GORSE_DATA_STORE: ${GORSE_DATA_STORE:?Set PostgreSQL DSN from the operator secret store}
+      GORSE_CACHE_STORE: redis://redis:6379/0
+      GORSE_SERVER_API_KEY: ${GORSE_API_KEY:?Set GORSE_API_KEY from the operator secret store}
+    ports:
+      - "127.0.0.1:${GORSE_HOST_PORT:-8088}:8088"
+    volumes:
+      - ./config.toml:/etc/gorse/config.toml:ro
+      - gorse_data:/var/lib/gorse
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  gorse_data:

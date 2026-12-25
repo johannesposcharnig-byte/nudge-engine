@@ -1,0 +1,9 @@
+[Unit]
+Description=Check synthetic Nudge Engine pilot health
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/nudge-engine/gorse.env
+ExecStart=/usr/bin/python3.12 /opt/nudge-engine/current/deploy/server/check_pilot.py --state-root /srv/nudge-engine --env-file /etc/nudge-engine/gorse.env --backup-dir /srv/nudge-backups
+TimeoutStartSec=1min

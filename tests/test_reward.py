@@ -109,6 +109,8 @@ class RewardGovernanceTests(unittest.TestCase):
                 "consent": True,
                 "vulnerability_flag": False,
                 "fatigue_signal": 0.72,
+                "positive_outcome_salience": 0.8,
+                "target_behavior_type": "prevention",
                 "activation_score": 0.45,
                 "baseline_activation_score": 0.44,
                 "guardrails": sorted(REQUIRED_GUARDRAILS),
@@ -121,6 +123,56 @@ class RewardGovernanceTests(unittest.TestCase):
 
         self.assertEqual(result.action, "no_action")
         self.assertIn("no_action_wins", result.reason_codes)
+
+    def test_calibration_must_be_acknowledged_explicitly(self) -> None:
+        context = {
+            "consent": True,
+            "vulnerability_flag": False,
+            "friction_signal": 0.9,
+            "guardrails": sorted(REQUIRED_GUARDRAILS),
+        }
+        blocked = score_action_reward(context, action="cognitive_ease")
+        self.assertEqual(blocked.status, "blocked")
+        self.assertIn("calibration_not_acknowledged", blocked.reason_codes)
+
+        acknowledged = score_action_reward({**context, "reward_calibrated": True}, action="cognitive_ease")
+        self.assertNotIn("calibration_not_acknowledged", acknowledged.reason_codes)
+        self.assertEqual(acknowledged.as_dict()["calibration_status"], "expert_prior_acknowledged")
+
+    def test_unmeasured_baseline_is_disclosed_not_invented(self) -> None:
+        context = {
+            "consent": True,
+            "vulnerability_flag": False,
+            "friction_signal": 0.9,
+            "guardrails": sorted(REQUIRED_GUARDRAILS),
+            "reward_calibrated": True,
+        }
+        cold_start = score_action_reward(context, action="cognitive_ease")
+        self.assertEqual(cold_start.ranking_mode, "cold_start")
+        self.assertEqual(cold_start.as_dict()["baseline_status"], "unmeasured")
+        self.assertNotIn("no_action_baseline_required", cold_start.reason_codes)
+
+        with_evidence = score_action_reward(
+            {**context, "effect_evidence_samples": {
+                "cognitive_ease": {"treatment": [0.8] * 5, "control": [0.2] * 5}
+            }},
+            action="cognitive_ease",
+        )
+        self.assertEqual(with_evidence.status, "blocked")
+        self.assertIn("no_action_baseline_required", with_evidence.reason_codes)
+
+    def test_equal_reward_tie_breaks_by_registry_order(self) -> None:
+        ranking = rank_actions_for_person({
+            "consent": True,
+            "vulnerability_flag": False,
+            "friction_signal": 0.95,
+            "guardrails": sorted(REQUIRED_GUARDRAILS),
+            "reward_calibrated": True,
+        })
+        cognitive = next(index for index, result in enumerate(ranking) if result.evaluated_action == "cognitive_ease")
+        simple = next(index for index, result in enumerate(ranking) if result.evaluated_action == "simplification")
+        self.assertEqual(ranking[cognitive].reward, ranking[simple].reward)
+        self.assertLess(cognitive, simple)
 
     def test_policy_ranking_includes_no_action_and_all_policy_actions(self) -> None:
         ranking = rank_actions_for_person(
@@ -165,6 +217,7 @@ class RewardGovernanceTests(unittest.TestCase):
 
         self.assertEqual(decision["selected_action"], "cognitive_ease")
         self.assertEqual(decision["claim_type"], "hypothesis")
+        self.assertEqual(decision["ranking"][1]["evaluated_action"], "simplification")
 
     def test_policy_ranking_blocks_active_actions_without_consent(self) -> None:
         decision = policy_decision_for_person(
@@ -240,6 +293,7 @@ class RewardGovernanceTests(unittest.TestCase):
                 prompt="Review policy with weak guardrails",
                 context={
                     "formula_key": "reward_policy",
+                    "config": {"decision_model": {"calibration_acknowledged": True}},
                     "reward_calibrated": True,
                     "no_action_baseline": dict(VALID_NO_ACTION_BASELINE),
                     "guardrails": ["frequency_cap"],
@@ -257,6 +311,7 @@ class RewardGovernanceTests(unittest.TestCase):
                 prompt="Review policy with full reward governance",
                 context={
                     "formula_key": "reward_policy",
+                    "config": {"decision_model": {"calibration_acknowledged": True}},
                     "reward_calibrated": True,
                     "no_action_baseline": dict(VALID_NO_ACTION_BASELINE),
                     "guardrails": sorted(REQUIRED_GUARDRAILS),

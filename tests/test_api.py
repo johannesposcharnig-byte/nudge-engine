@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import json
+from email.message import Message
+from io import BytesIO
 from pathlib import Path
+import tempfile
+from types import SimpleNamespace
 import unittest
 
-from src.api import analyze_payload
+from src.api import NudgeEngineRequestHandler, analyze_payload, run_server
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,6 +69,50 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(body["security_and_governance"]["no_pii_in_segment_view"])
         self.assertFalse(body["audit_lineage"]["stored_raw_rows"])
         self.assertNotIn("user001@example.com", json.dumps(body))
+
+    def test_catalog_upload_round_trip_and_limits(self) -> None:
+        csv_path = ROOT / "config" / "offer_catalog.example.csv"
+        with tempfile.TemporaryDirectory() as temporary:
+            catalog_path = Path(temporary) / "config" / "offer_catalog.json"
+            status, page = self._request("GET", "/catalog/upload", catalog_path)
+            self.assertEqual(status, 200)
+            self.assertIn(b"fetch('/catalog/upload'", page)
+            valid = csv_path.read_bytes()
+            status, raw = self._request("POST", "/catalog/upload", catalog_path, valid)
+            accepted = json.loads(raw)
+            self.assertEqual(status, 200)
+            self.assertTrue(accepted["valid"])
+            self.assertEqual(len(accepted["imported"]), 3)
+            self.assertTrue(accepted["catalog_version"])
+            status, raw = self._request("GET", "/catalog/current", catalog_path)
+            self.assertEqual(json.loads(raw)["catalog_version"], accepted["catalog_version"])
+            invalid = valid.replace(b"kino_mitte_01", b"unknown_merchant")
+            status, raw = self._request("POST", "/catalog/upload", catalog_path, invalid)
+            self.assertEqual(status, 422)
+            self.assertTrue(json.loads(raw)["errors"])
+            status, raw = self._request("GET", "/catalog/current", catalog_path)
+            self.assertEqual(json.loads(raw)["catalog_version"], accepted["catalog_version"])
+            status, _ = self._request("POST", "/catalog/upload", catalog_path, b"x" * 6_000_000)
+            self.assertEqual(status, 413)
+        with self.assertRaises(ValueError):
+            run_server(host="0.0.0.0")
+
+    @staticmethod
+    def _request(method: str, path: str, catalog_path: Path, payload: bytes = b"") -> tuple[int, bytes]:
+        handler = object.__new__(NudgeEngineRequestHandler)
+        handler.server = SimpleNamespace(catalog_path=catalog_path)
+        handler.path = path
+        handler.rfile = BytesIO(payload)
+        handler.wfile = BytesIO()
+        handler.headers = Message()
+        handler.headers["Content-Type"] = "text/csv"
+        handler.headers["Content-Length"] = str(len(payload))
+        statuses = []
+        handler.send_response = lambda code: statuses.append(code)
+        handler.send_header = lambda *_: None
+        handler.end_headers = lambda: None
+        getattr(handler, f"do_{method}")()
+        return statuses[0], handler.wfile.getvalue()
 
 
 if __name__ == "__main__":

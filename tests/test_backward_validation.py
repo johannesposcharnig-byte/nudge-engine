@@ -123,6 +123,7 @@ class BackwardValidationTests(unittest.TestCase):
                 prompt="Review fully specified policy",
                 context={
                     "formula_key": "reward_policy",
+                    "config": {"decision_model": {"calibration_acknowledged": True}},
                     "reward_calibrated": True,
                     "no_action_baseline": dict(VALID_NO_ACTION_BASELINE),
                     "guardrails": sorted(REQUIRED_GUARDRAILS),

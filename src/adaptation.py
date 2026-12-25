@@ -7,7 +7,7 @@ from typing import Any
 
 from .behavioral_methods import action_methods
 from .ocean import build_ocean_signal
-from .reward import REQUIRED_GUARDRAILS, policy_decision_for_person
+from .reward import REQUIRED_GUARDRAILS, calibration_acknowledged, policy_decision_for_person
 
 
 NUDGE_METHODS = set(action_methods())
@@ -59,11 +59,12 @@ def _nudge_result(method: str, status: str, reason: str) -> dict[str, Any]:
     }
 
 
-def generate_100_person_adaptation_sample(seed: int = 41) -> list[dict[str, Any]]:
-    """Create a deterministic 100-person sample with non-rational patterns."""
+def generate_100_person_adaptation_sample(seed: int = 41, sample_size: int = 100) -> list[dict[str, Any]]:
+    """Create a deterministic sample with non-rational patterns."""
     rng = random.Random(seed)
+    test_config = {"decision_model": {"calibration_acknowledged": True}}
     rows: list[dict[str, Any]] = []
-    for index in range(100):
+    for index in range(sample_size):
         user_id = f"u{index + 1:03d}"
         consent = index % 17 != 0
         vulnerability = index % 29 == 0
@@ -104,6 +105,8 @@ def generate_100_person_adaptation_sample(seed: int = 41) -> list[dict[str, Any]
             "peer_norm_signal": round(peer_norm, 3),
             "deadline_pressure": round(deadline, 3),
             "activation_gap": round(activation_gap, 3),
+            "target_behavior_type": "adoption",
+            "positive_outcome_salience": round(rng.random(), 3),
             "openness_proxy": round(openness_proxy, 3),
             "default_available": index % 7 == 0,
             "goal_feasibility_known": activation_gap >= 0.45,
@@ -148,7 +151,7 @@ def generate_100_person_adaptation_sample(seed: int = 41) -> list[dict[str, Any]
                 "activation_score": round(activation_score, 4),
                 "baseline_activation_score": round(0.44 - 0.05 * fatigue + noise / 2.0, 4),
                 "guardrails": sorted(REQUIRED_GUARDRAILS),
-                "reward_calibrated": True,
+                "reward_calibrated": calibration_acknowledged(test_config),
                 "no_action_baseline": {
                     "baseline_action": "no_action",
                     "sample_size": 100,

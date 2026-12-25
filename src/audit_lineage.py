@@ -31,6 +31,7 @@ def build_audit_lineage(
     human_override_status: str = "none",
     run_id: str | None = None,
     approval_decision: dict[str, Any] | None = None,
+    outcome_log_linked: bool = False,
 ) -> dict[str, Any]:
     """Create an audit-friendly run record without persisting raw row content."""
 
@@ -51,4 +52,8 @@ def build_audit_lineage(
         "human_override_status": human_override_status,
         "approval_decision": dict(approval_decision or {}),
         "stored_raw_rows": False,
+        # True only when this run's decisions were also captured to
+        # src/outcome_store.py for future calibration (src/offline_learning.py).
+        # Default False keeps every existing caller/test unaffected.
+        "outcome_log_linked": outcome_log_linked,
     }

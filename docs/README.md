@@ -9,6 +9,7 @@ The root-level Markdown files remain as deep reference material and project hist
 - [Project Status](./PROJECT_STATUS.md)
 - [Architecture](./ARCHITECTURE.md)
 - [Local Development](./LOCAL_DEVELOPMENT.md)
+- [Local Batch Upload](./LOCAL_BATCH_INTAKE.md)
 - [API](./API.md)
 - [Security and Privacy](./SECURITY_AND_PRIVACY.md)
 - [Evidence and Claims](./EVIDENCE_AND_CLAIMS.md)
